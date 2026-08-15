@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jelajah Sumut - AI Assistant</title>
+    <style>
+        :root {
+            --primary: #2E7D32;
+            --secondary: #4CAF50;
+            --dark: #1b1b1b;
+            --light: #f4f4f9;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        /* Hero Section */
+        header {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1596401057633-54a8fe8ef647?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover;
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+        }
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        /* Chatbot Section */
+        .chat-section {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .chat-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .chat-box {
+            height: 400px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #fafafa;
+        }
+        .message {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            line-height: 1.5;
+        }
+        .bot-message {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        .user-message {
+            background-color: var(--secondary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ddd;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 1rem;
+        }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            margin-left: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #1b5e20;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--dark);
+            color: white;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Horas! Selamat Datang di Sumatera Utara</h1>
+        <p>Temukan keindahan alam, budaya, dan kuliner khas Sumatera Utara. Tanyakan apa saja pada asisten AI kami di bawah ini!</p>
+    </header>
+
+    <div class="chat-section">
+        <div class="chat-header">
+            🤖 AI Tour Guide Sumut
+        </div>
+        <div class="chat-box" id="chat-box">
+            <div class="message bot-message">
+                Horas! Aku asisten AI wisatamu. Ada yang ingin kamu tanyakan tentang wisata di Sumatera Utara? (Contoh: Danau Toba, Nias, Kuliner, Berastagi)
+            </div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Ketik pertanyaanmu di sini..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Kirim</button>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 AI Wisata Sumatera Utara. Dibuat dengan ❤️ oleh AI Engineer-mu.
+    </footer>
+
+    <script>
+        // Database Pengetahuan Sederhana (Rule-based AI)
+        const knowledgeBase = [
+            {
+                keywords: ["danau toba", "toba", "samosir"],
+                response: "Danau Toba adalah danau vulkanik terbesar di dunia! Kamu wajib menyeberang ke Pulau Samosir untuk melihat budaya Batak yang otentik, seperti Tari Sigale-gale dan Desa Tomok."
+            },
+            {
+                keywords: ["nias", "lompat batu", "pulau nias", "surfing"],
+                response: "Pulau Nias terkenal dengan tradisi Fahombo (Lompat Batu) di Desa Bawomataluo. Selain itu, Pantai Sorake di Nias adalah salah satu spot surfing terbaik di dunia!"
+            },
+            {
+                keywords: ["berastagi", "karo", "gunung sibayak", "brastagi"],
+                response: "Berastagi berhawa sejuk karena berada di dataran tinggi Karo. Kamu bisa mendaki Gunung Sibayak, mengunjungi Pagoda Taman Lumbini, atau menikmati buah segar di Pasar Buah Berastagi."
+            },
+            {
+                keywords: ["bukit lawang", "orangutan", "leuser"],
+                response: "Bukit Lawang adalah pintu gerbang Taman Nasional Gunung Leuser. Di sini kamu bisa melakukan jungle trekking dan melihat langsung Orangutan Sumatera di habitat aslinya!"
+            },
+            {
+                keywords: ["makanan", "kuliner", "makan", "lapar", "khas"],
+                response: "Kuliner Sumut sangat kaya rasa! Kamu harus coba Mie Gomak (spageti khas Batak), Bika Ambon, Bolu Meranti, Lontong Medan, dan pastinya Ikan Mas Arsik."
+            },
+            {
+                keywords: ["medan", "ibukota", "istana maimun"],
+                response: "Kota Medan adalah ibukota Sumatera Utara. Destinasi ikonik di sini antara lain Istana Maimun, Masjid Raya Al-Mashun, dan kawasan kuliner Merdeka Walk."
+            },
+            {
+                keywords: ["halo", "hai", "horas", "pagi", "siang", "sore", "malam"],
+                response: "Horas! Senang mengobrol denganmu. Destinasi mana di Sumatera Utara yang ingin kamu ketahui?"
+            }
+        ];
+
+        // Fungsi utama chatbot
+        function getBotResponse(input) {
+            let lowerInput = input.toLowerCase();
+            
+            // Mencari kecocokan kata kunci
+            for (let item of knowledgeBase) {
+                for (let keyword of item.keywords) {
+                    if (lowerInput.includes(keyword)) {
+                        return item.response;
+                    }
+                }
+            }
+            
+            // Respon default jika tidak ada kata kunci yang cocok
+            return "Maaf, aku belum punya informasi lengkap tentang itu. Coba tanyakan seputar Danau Toba, Nias, Berastagi, Bukit Lawang, atau Kuliner khas Medan!";
+        }
+
+        function sendMessage() {
+            const inputField = document.getElementById("user-input");
+            const userText = inputField.value.trim();
+            if (userText === "") return;
+
+            appendMessage(userText, "user-message");
+            inputField.value = "";
+
+            // Simulasi jeda berpikir AI (500ms)
+            setTimeout(() => {
+                const botResponse = getBotResponse(userText);
+                appendMessage(botResponse, "bot-message");
+            }, 500);
+        }
+
+        function appendMessage(text, className) {
+            const chatBox = document.getElementById("chat-box");
+            const messageDiv = document.createElement("div");
+            messageDiv.className = `message ${className}`;
+            messageDiv.innerText = text;
+            chatBox.appendChild(messageDiv);
+            
+            // Auto-scroll ke bawah
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>
